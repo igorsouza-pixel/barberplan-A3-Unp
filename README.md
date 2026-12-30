@@ -1,110 +1,95 @@
-# 💈 BarberPlan — A3 UnP
+# BarberPlan
 
-![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge&logo=json)
-![Status](https://img.shields.io/badge/Status-Projeto_Academico-success?style=for-the-badge)
+Sistema web de agendamentos para barbearias, em Java com Spring Boot e PostgreSQL.
 
-## Sobre o projeto
+> A versão original, de terminal, está em [`legado/`](legado/README.md).
 
-Sistema de gerenciamento e agendamento para barbearias desenvolvido em Java, como projeto acadêmico em equipe para a avaliação A3 da Universidade Potiguar (UnP). A aplicação utiliza uma interface via terminal, sem dependências externas.
+## Etapas
 
-## Funcionalidades
-
-- Cadastro e autenticação de clientes.
-- Controle de acesso por perfil.
-- Cadastro de barbeiros pelo administrador.
-- Criação, consulta e cancelamento de agendamentos.
-- Consulta de serviços e preços.
-- Exportação de dados em JSON.
-
-## Perfis de acesso
-
-| Funcionalidade | Cliente | Administrador | Barbeiro |
-|---|---|---|---|
-| Criar agendamentos | Sim | Sim | Não |
-| Consultar próprios agendamentos | Sim | — | — |
-| Consultar agenda completa | Não | Sim | Sim |
-| Cadastrar barbeiros | Não | Sim | Não |
-| Cancelar agendamentos | Não | Não | Sim |
-| Consultar serviços | Sim | Sim | Não |
-
-## Tecnologias e conceitos
-
-Java, programação orientada a objetos (POO), encapsulamento, arrays, tratamento de exceções, manipulação de arquivos, JSON, LocalDate, LocalTime, Git e GitHub.
-
-## Estrutura do projeto
-
-```text
-barberplan-A3-Unp/
-├── src/
-│   ├── Agendamento.java
-│   ├── Barbearia.java
-│   ├── Main.java
-│   ├── Servico.java
-│   └── Usuario.java
-├── .gitignore
-└── README.md
-```
-
-| Classe | Responsabilidade |
-|---|---|
-| Main | Menus e interação pelo terminal |
-| Barbearia | Regras de negócio e exportação JSON |
-| Agendamento | Dados dos agendamentos |
-| Usuario | Dados e autenticação dos usuários |
-| Servico | Serviços e preços |
+- [x] **1. Fundação e horários:** serviços com duração própria e consulta dos horários de atendimento
+- [x] **2. Agendamento público:** nome, telefone, bloqueio de conflitos e proteção contra spam
+- [x] **3. Área do barbeiro:** login, agenda diária e semanal, cancelamento
+- [x] **4. Configurações:** serviços, horários, dias e datas bloqueadas
+- [x] **5. Preparação para uso real:** visual final, HTTPS, backup, privacidade e guia de instalação
 
 ## Como executar
 
-Pré-requisitos: JDK 8 ou superior e Git (para clonar).
+É necessário o JDK 25 ou superior. O Maven é baixado pelo próprio projeto na primeira execução.
+
+### Demonstração, sem instalar o PostgreSQL
+
+Usa um PostgreSQL temporário: **os dados são apagados ao encerrar**.
 
 ```powershell
-git clone https://github.com/igorsouza-pixel/barberplan-A3-Unp.git
-cd barberplan-A3-Unp
-New-Item -ItemType Directory -Force bin
-javac -encoding UTF-8 -d bin src/Agendamento.java src/Barbearia.java src/Main.java src/Servico.java src/Usuario.java
-java -cp bin Main
+.\mvnw.cmd spring-boot:test-run
 ```
 
-## Contas de demonstração
+Abra <http://localhost:8080>. A área do barbeiro fica em <http://localhost:8080/barbeiro/agenda>;
+nesta demonstração, o login é `barbeiro` e a senha é `demonstracao`.
 
-| Perfil | Login | Senha |
-|---|---|---|
-| Administrador | administrador | administrador123 |
-| Barbeiro | barbeiro | barbeiro123 |
+### Com PostgreSQL instalado
 
-Credenciais exclusivamente acadêmicas. O sistema não é adequado para uso em produção.
+1. Instale o PostgreSQL pelo [site oficial](https://www.postgresql.org/download/) e guarde a senha do usuário `postgres`.
+2. No programa **SQL Shell (psql)**, crie o usuário e o banco, escolhendo uma senha própria:
 
-## Serviços disponíveis
+```sql
+CREATE ROLE barberplan LOGIN PASSWORD 'sua-senha';
+CREATE DATABASE barberplan OWNER barberplan;
+```
 
-| Serviço | Preço |
-|---|---:|
-| Corte | R$ 25,00 |
-| Barba | R$ 20,00 |
-| Corte + Barba | R$ 45,00 |
+3. Informe a mesma senha por variável de ambiente, escolha o login e a senha do barbeiro e execute:
 
-## Exportação de dados e limitações
+```powershell
+$env:BARBERPLAN_DB_SENHA = "sua-senha"
+$env:BARBERPLAN_BARBEIRO_LOGIN = "login-do-barbeiro"
+$env:BARBERPLAN_BARBEIRO_SENHA = "senha-do-barbeiro"
+.\mvnw.cmd spring-boot:run
+```
 
-O arquivo `dados.json` é atualizado após cadastros e cancelamentos, sem exportar senhas. Por privacidade, não é versionado. Os dados são mantidos em memória e não são recuperados ao reiniciar o programa. Os arrays comportam até 100 usuários e 100 agendamentos. As senhas são armazenadas em texto puro durante a execução.
+| Variável | Padrão |
+|---|---|
+| `BARBERPLAN_DB_URL` | `jdbc:postgresql://localhost:5432/barberplan` |
+| `BARBERPLAN_DB_USUARIO` | `barberplan` |
+| `BARBERPLAN_DB_SENHA` | sem padrão; sem ela, um banco protegido por senha recusa a conexão |
+| `BARBERPLAN_BARBEIRO_LOGIN` | sem padrão |
+| `BARBERPLAN_BARBEIRO_SENHA` | sem padrão; no mínimo 10 caracteres |
+| `BARBERPLAN_ENVIOS_POR_DEZ_MINUTOS` | `10` |
+| `BARBERPLAN_ENVIOS_POR_DIA` | `30` |
 
-## Melhorias futuras
+As duas variáveis do barbeiro só são necessárias na primeira execução, que cria a conta.
+Para trocar o login ou a senha, inclusive se forem esquecidos, defina-as de novo e reinicie o sistema.
 
-- Integração com banco de dados e recuperação dos registros.
-- Interface web e API REST.
-- Hash seguro de senhas.
-- Validação de conflitos de horários.
-- Coleções dinâmicas e testes automatizados.
+As tabelas e os dados iniciais são criados automaticamente pelo Flyway.
 
-## Equipe de desenvolvimento
+### Proteção contra spam
 
-- Guilherme Gomes
-- João Felipe
-- Denny Franco
-- José Henrique
-- [Igor Souza](https://github.com/igorsouza-pixel)
+Não há limite por telefone, nem para o barbeiro que entrou na conta. Para clientes, o limite é por conexão de internet, ajustável por variáveis de ambiente. O padrão é de
+10 envios a cada 10 minutos e 30 por dia, contando os recusados por horário ocupado. Um campo invisível também barra robôs simples.
 
-## Repositório original
+O login aceita 5 tentativas erradas a cada 15 minutos por conexão.
 
-[RenderFlow — BarberPlan](https://github.com/guilhrmegms/renderflow/tree/main/renderflow-BarberPlan)
+### Erro de certificado (`PKIX path building failed`)
 
-Projeto acadêmico desenvolvido em equipe, com os créditos dos integrantes preservados.
+Antivírus que inspecionam conexões HTTPS, como o AVG, impedem o Java de baixar as dependências.
+Faça o Java usar os certificados do Windows antes de executar o Maven, no mesmo terminal:
+
+```powershell
+$env:MAVEN_OPTS = "-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT"
+```
+
+### Testes
+
+```powershell
+.\mvnw.cmd test
+```
+
+## Instalação em uma barbearia
+
+O [guia de instalação](docs/INSTALACAO.md) cobre servidor, domínio, HTTPS, backup e privacidade.
+O [relatório de testes](docs/RELATORIO-DE-TESTES.md) mostra o que foi verificado e o que ainda falta.
+
+## Autoria
+
+Evolução do projeto acadêmico A3 da Universidade Potiguar (UnP), criado por Guilherme Gomes, João Felipe,
+Denny Franco, José Henrique e [Igor Souza](https://github.com/igorsouza-pixel).
+Repositório original: [RenderFlow — BarberPlan](https://github.com/guilhrmegms/renderflow/tree/main/renderflow-BarberPlan).

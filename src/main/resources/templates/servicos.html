@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Serviços', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/barbeiro :: topo}"></header>
+<main class="conteudo medio">
+    <nav th:replace="~{fragmentos/barbeiro :: abas('servicos')}"></nav>
+    <h1>Serviços</h1>
+    <p class="apoio">O cliente só vê os serviços ativos.</p>
+    <p class="aviso" role="status" th:if="${aviso}" th:text="${aviso}">Aviso</p>
+
+    <ul class="lista cartao">
+        <li th:each="servico : ${servicos}">
+            <span class="lista-principal">
+                <strong th:text="${servico.nome}">Corte</strong>
+                <span class="contagem"
+                      th:text="|${servico.duracaoMinutos} min · R$ ${#numbers.formatDecimal(servico.preco, 1, 'POINT', 2, 'COMMA')}|">30 min</span>
+                <span class="etiqueta" th:unless="${servico.ativo}">Inativo</span>
+            </span>
+            <a class="botao" th:href="@{/barbeiro/servicos/{id}(id=${servico.id})}"
+               th:attr="aria-label=|Editar ${servico.nome}|">Editar</a>
+        </li>
+    </ul>
+    <p><a class="botao botao-principal" th:href="@{/barbeiro/servicos/novo}">Novo serviço</a></p>
+</main>
+</body>
+</html>

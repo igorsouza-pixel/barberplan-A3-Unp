@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Agenda', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/barbeiro :: topo}"></header>
+<main class="conteudo largo" th:with="semana=${agenda.visao.name() == 'SEMANA'}">
+    <h1 th:text="${semana ? 'Agenda da semana' : 'Agenda do dia'}">Agenda do dia</h1>
+
+    <nav class="controles" aria-label="Período da agenda">
+        <span class="alternador">
+            <a th:href="@{/barbeiro/agenda(visao='DIA',data=${agenda.data.toString()})}"
+               th:attr="aria-current=${semana ? null : 'true'}">Dia</a>
+            <a th:href="@{/barbeiro/agenda(visao='SEMANA',data=${agenda.data.toString()})}"
+               th:attr="aria-current=${semana ? 'true' : null}">Semana</a>
+        </span>
+        <a class="botao" th:href="@{/barbeiro/agenda(visao=${agenda.visao.name()},data=${agenda.anterior().toString()})}">Anterior</a>
+        <a class="botao" th:href="@{/barbeiro/agenda(visao=${agenda.visao.name()},data=${agenda.hoje().toString()})}">Hoje</a>
+        <a class="botao" th:href="@{/barbeiro/agenda(visao=${agenda.visao.name()},data=${agenda.proxima().toString()})}">Próximo</a>
+        <form class="ir-para" method="get" th:action="@{/barbeiro/agenda}">
+            <input type="hidden" name="visao" th:value="${agenda.visao.name()}">
+            <input type="date" name="data" aria-label="Ir para a data" required th:value="${agenda.data}">
+            <button type="submit">Ir</button>
+        </form>
+    </nav>
+
+    <p class="aviso" role="status" th:if="${aviso}" th:text="${aviso}">Aviso</p>
+
+    <div th:class="${semana ? 'dias dias-semana' : 'dias'}">
+        <section class="dia" th:each="dia : ${agenda.dias}"
+                 th:classappend="${dia.data == agenda.hoje() ? 'dia-hoje' : ''}">
+            <h2>
+                <span class="dia-nome" th:text="${#temporals.format(dia.data, 'EEEE')}">segunda-feira</span>
+                <span th:text="${#temporals.format(dia.data, 'dd/MM/yyyy')}">04/01/2027</span>
+            </h2>
+            <p class="contagem" th:with="total=${dia.quantidadeDeAtivos()}"
+               th:text="${total == 0 ? 'Sem agendamentos' : (total == 1 ? '1 agendamento' : total + ' agendamentos')}">2 agendamentos</p>
+
+            <article class="agendamento" th:each="agendamento : ${dia.agendamentos}"
+                     th:classappend="${agendamento.ativo ? '' : 'agendamento-cancelado'}">
+                <p class="agendamento-hora"
+                   th:text="|${#temporals.format(agendamento.inicio, 'HH:mm')} às ${#temporals.format(agendamento.fim, 'HH:mm')}|">09:00 às 09:30</p>
+                <p class="agendamento-cliente" th:text="${agendamento.nomeCliente}">Ana</p>
+                <p th:text="${agendamento.servico.nome}">Corte</p>
+                <p><a th:href="|tel:+55${agendamento.telefone}|" th:text="${agendamento.telefoneFormatado}">(84) 99999-0000</a></p>
+                <p class="etiqueta" th:unless="${agendamento.ativo}">Cancelado</p>
+
+                <!-- Dois passos sem JavaScript: abrir e confirmar. -->
+                <details th:if="${agenda.podeCancelar(agendamento)}">
+                    <summary>Cancelar</summary>
+                    <form method="post" th:action="@{/barbeiro/agendamentos/{id}/cancelar(id=${agendamento.id})}">
+                        <input type="hidden" name="visao" th:value="${agenda.visao.name()}">
+                        <input type="hidden" name="data" th:value="${agenda.data}">
+                        <button type="submit" class="botao-perigo">Confirmar cancelamento</button>
+                    </form>
+                </details>
+            </article>
+        </section>
+    </div>
+</main>
+</body>
+</html>

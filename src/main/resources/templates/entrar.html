@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Entrar', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/pagina :: topo}"></header>
+<main class="conteudo">
+    <h1>Área do barbeiro</h1>
+    <p class="apoio">Entre para ver a sua agenda.</p>
+
+    <p class="aviso" role="alert" th:if="${param.erro}">Login ou senha incorretos.</p>
+    <p class="aviso" role="alert" th:if="${param.bloqueado}">Muitas tentativas. Aguarde 15 minutos e tente novamente.</p>
+    <p class="aviso" role="status" th:if="${param.saiu}">Você saiu da sua conta.</p>
+
+    <form method="post" th:action="@{/entrar}" class="cartao">
+        <div class="grupo">
+            <label class="campo" for="login">Login</label>
+            <input type="text" id="login" name="login" autocomplete="username" autocapitalize="none" required>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+        </div>
+        <button type="submit">Entrar</button>
+    </form>
+    <p class="rodape"><a th:href="@{/}">Voltar aos agendamentos</a></p>
+</main>
+</body>
+</html>

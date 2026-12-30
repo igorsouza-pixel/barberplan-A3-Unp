@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topo topo-barbeiro" th:fragment="topo">
+    <span class="marca" th:text="${nomeBarbearia}">BarberPlan</span>
+    <nav aria-label="Área do barbeiro">
+        <a th:href="@{/barbeiro/agenda}">Agenda</a>
+        <a th:href="@{/barbeiro/servicos}">Configurações</a>
+        <a th:href="@{/}">Agendar</a>
+    </nav>
+    <form method="post" th:action="@{/sair}">
+        <button type="submit" class="botao-texto">Sair</button>
+    </form>
+</header>
+
+<nav class="abas" aria-label="Configurações" th:fragment="abas(atual)">
+    <a th:href="@{/barbeiro/servicos}" th:attr="aria-current=${atual == 'servicos' ? 'page' : null}">Serviços</a>
+    <a th:href="@{/barbeiro/horarios}" th:attr="aria-current=${atual == 'horarios' ? 'page' : null}">Horários</a>
+    <a th:href="@{/barbeiro/datas-bloqueadas}" th:attr="aria-current=${atual == 'datas' ? 'page' : null}">Bloqueios</a>
+    <a th:href="@{/barbeiro/configuracoes}" th:attr="aria-current=${atual == 'geral' ? 'page' : null}">Geral</a>
+</nav>
+
+<section class="aviso" th:fragment="fora" th:unless="${foraDoAtendimento.isEmpty()}" aria-labelledby="titulo-fora">
+    <h2 id="titulo-fora">Agendamentos fora do atendimento</h2>
+    <p>Já estavam marcados e continuam valendo. Fale com o cliente ou cancele na agenda.</p>
+    <ul>
+        <li th:each="agendamento : ${foraDoAtendimento}">
+            <a th:href="@{/barbeiro/agenda(visao='DIA',data=${agendamento.inicio.toLocalDate().toString()})}"
+               th:text="|${#temporals.format(agendamento.inicio, 'dd/MM/yyyy HH:mm')} - ${agendamento.nomeCliente}|">05/01/2027</a>
+        </li>
+    </ul>
+</section>
+</body>
+</html>

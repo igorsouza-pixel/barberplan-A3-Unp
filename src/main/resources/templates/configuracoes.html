@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Geral', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/barbeiro :: topo}"></header>
+<main class="conteudo medio">
+    <nav th:replace="~{fragmentos/barbeiro :: abas('geral')}"></nav>
+    <h1>Geral</h1>
+    <p class="aviso" role="status" th:if="${aviso}" th:text="${aviso}">Aviso</p>
+
+    <form method="post" th:action="@{/barbeiro/configuracoes}" th:object="${form}" class="cartao" novalidate>
+        <div class="grupo">
+            <label class="campo" for="nomeBarbearia">Nome da barbearia</label>
+            <input type="text" th:field="*{nomeBarbearia}" maxlength="80" aria-describedby="erro-nome">
+            <p class="erro" id="erro-nome" th:if="${#fields.hasErrors('nomeBarbearia')}" th:errors="*{nomeBarbearia}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="contato">Contato para os clientes</label>
+            <input type="text" th:field="*{contato}" maxlength="100" aria-describedby="erro-contato dica-contato">
+            <p class="dica" id="dica-contato">Telefone, WhatsApp ou e-mail. Aparece na confirmação e no aviso de privacidade.</p>
+            <p class="erro" id="erro-contato" th:if="${#fields.hasErrors('contato')}" th:errors="*{contato}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="intervaloMinutos">Oferecer horários a cada (minutos)</label>
+            <input type="text" inputmode="numeric" th:field="*{intervaloMinutos}" maxlength="3" aria-describedby="erro-intervalo dica-intervalo">
+            <p class="dica" id="dica-intervalo">Com 30, o cliente vê 08:00, 08:30, 09:00 e assim por diante.</p>
+            <p class="erro" id="erro-intervalo" th:if="${#fields.hasErrors('intervaloMinutos')}" th:errors="*{intervaloMinutos}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="antecedenciaMaximaDias">Aceitar agendamentos com até (dias)</label>
+            <input type="text" inputmode="numeric" th:field="*{antecedenciaMaximaDias}" maxlength="3" aria-describedby="erro-antecedencia">
+            <p class="erro" id="erro-antecedencia" th:if="${#fields.hasErrors('antecedenciaMaximaDias')}" th:errors="*{antecedenciaMaximaDias}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="mesesDeRetencao">Guardar agendamentos antigos por (meses)</label>
+            <input type="text" inputmode="numeric" th:field="*{mesesDeRetencao}" maxlength="2" aria-describedby="erro-meses dica-meses">
+            <p class="dica" id="dica-meses">Depois desse prazo, são excluídos automaticamente e não podem ser recuperados pela tela.</p>
+            <p class="erro" id="erro-meses" th:if="${#fields.hasErrors('mesesDeRetencao')}" th:errors="*{mesesDeRetencao}">Erro</p>
+        </div>
+        <button type="submit">Salvar dados gerais</button>
+    </form>
+
+    <h2>Excluir dados de um cliente</h2>
+    <form method="post" th:action="@{/barbeiro/clientes/excluir}" class="cartao">
+        <p class="dica">Use quando o cliente pedir. Apaga os agendamentos cancelados e já realizados com este telefone.</p>
+        <div class="grupo">
+            <label class="campo" for="telefone">Telefone com DDD</label>
+            <input type="tel" id="telefone" name="telefone" maxlength="20" autocomplete="off" required>
+        </div>
+        <details class="perigo">
+            <summary>Excluir dados</summary>
+            <p class="dica">Esta ação não pode ser desfeita.</p>
+            <button type="submit" class="botao-perigo">Confirmar exclusão</button>
+        </details>
+    </form>
+</main>
+</body>
+</html>

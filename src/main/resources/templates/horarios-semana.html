@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Horários', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/barbeiro :: topo}"></header>
+<main class="conteudo medio">
+    <nav th:replace="~{fragmentos/barbeiro :: abas('horarios')}"></nav>
+    <h1>Horários</h1>
+    <p class="apoio">Use dois períodos para separar o almoço. Deixe em branco os dias sem atendimento.</p>
+    <p class="aviso" role="status" th:if="${aviso}" th:text="${aviso}">Aviso</p>
+    <section th:replace="~{fragmentos/barbeiro :: fora}"></section>
+
+    <form method="post" th:action="@{/barbeiro/horarios}" th:object="${form}" class="cartao" novalidate>
+        <fieldset class="dia-horarios" th:each="dia, i : *{dias}">
+            <legend th:text="${dia.nome}">segunda-feira</legend>
+            <div class="periodos">
+                <span class="periodo">
+                    <input type="time" th:field="*{dias[__${i.index}__].inicio1}" aria-label="Início do primeiro período">
+                    <span>às</span>
+                    <input type="time" th:field="*{dias[__${i.index}__].fim1}" aria-label="Fim do primeiro período">
+                </span>
+                <span class="periodo">
+                    <input type="time" th:field="*{dias[__${i.index}__].inicio2}" aria-label="Início do segundo período">
+                    <span>às</span>
+                    <input type="time" th:field="*{dias[__${i.index}__].fim2}" aria-label="Fim do segundo período">
+                </span>
+            </div>
+            <p class="erro" role="alert" th:each="erro : ${#fields.errors('dias[__${i.index}__].*')}" th:text="${erro}">Erro</p>
+        </fieldset>
+        <button type="submit">Salvar horários</button>
+    </form>
+</main>
+</body>
+</html>

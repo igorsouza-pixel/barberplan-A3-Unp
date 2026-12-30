@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Seus dados', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/pagina :: topo}"></header>
+<main class="conteudo">
+    <h1>Confirme seus dados</h1>
+    <p class="apoio">
+        <a th:href="@{/(servicoId=${form.servicoId},data=${form.data.toString()})}">Escolher outro horário</a>
+    </p>
+
+    <section class="cartao" aria-label="Horário escolhido">
+        <dl class="resumo">
+            <dt>Serviço</dt>
+            <dd th:text="${servico.nome}">Corte</dd>
+            <dt>Data</dt>
+            <dd th:text="${#temporals.format(form.data, 'EEEE, dd/MM/yyyy')}">segunda-feira</dd>
+            <dt>Horário</dt>
+            <dd th:text="${#temporals.format(form.horario, 'HH:mm')}">08:00</dd>
+            <dt>Duração</dt>
+            <dd th:text="|${servico.duracaoMinutos} min|">30 min</dd>
+            <dt>Preço</dt>
+            <dd th:text="|R$ ${#numbers.formatDecimal(servico.preco, 1, 'POINT', 2, 'COMMA')}|">R$ 25,00</dd>
+        </dl>
+    </section>
+
+    <form method="post" th:action="@{/agendar}" th:object="${form}" class="cartao" novalidate>
+        <p class="aviso" role="alert" th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</p>
+        <input type="hidden" th:field="*{servicoId}">
+        <input type="hidden" th:field="*{data}">
+        <input type="hidden" th:field="*{horario}">
+
+        <div class="grupo">
+            <label class="campo" for="nome">Nome</label>
+            <input type="text" th:field="*{nome}" maxlength="80" autocomplete="name" required
+                   aria-describedby="erro-nome" th:attr="aria-invalid=${#fields.hasErrors('nome')}">
+            <p class="erro" id="erro-nome" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+        </div>
+
+        <div class="grupo">
+            <label class="campo" for="telefone">Telefone com DDD</label>
+            <input type="tel" th:field="*{telefone}" maxlength="20" autocomplete="tel-national" required
+                   aria-describedby="erro-telefone" th:attr="aria-invalid=${#fields.hasErrors('telefone')}">
+            <p class="erro" id="erro-telefone" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}">Erro</p>
+        </div>
+
+        <div class="armadilha" aria-hidden="true">
+            <label for="assunto">Não preencha</label>
+            <input type="text" id="assunto" name="assunto" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit">Confirmar agendamento</button>
+        <p class="dica">Seu nome e telefone são usados só para este atendimento.
+            <a th:href="@{/privacidade}">Veja o aviso de privacidade</a>.</p>
+    </form>
+</main>
+<footer th:replace="~{fragmentos/pagina :: rodape}"></footer>
+</body>
+</html>

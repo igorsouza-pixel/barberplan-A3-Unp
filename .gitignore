@@ -1,5 +1,23 @@
+# Build
+target/
 *.class
 out/
 bin/
+
+# Maven Wrapper (baixado automaticamente)
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
 .vscode/
+.settings/
+.classpath
+.project
+
+# Segredos e dados locais
+.env
 dados.json
+
+# Backups têm dados pessoais e nunca vão para o Git
+backups/

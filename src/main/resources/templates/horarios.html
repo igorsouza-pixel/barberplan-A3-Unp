@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Agendar', true)}"></head>
+<body>
+<header th:replace="~{fragmentos/pagina :: topo}"></header>
+<main class="conteudo">
+    <h1>Agende seu horário</h1>
+    <p class="apoio">Escolha o serviço e a data.</p>
+
+    <p class="aviso" role="alert" th:if="${aviso}" th:text="${aviso}">Horário indisponível</p>
+
+    <p class="cartao" th:if="${servicos.isEmpty()}">Nenhum serviço disponível no momento. Fale com a barbearia.</p>
+
+    <!-- O final #horarios leva a tela direto ao resultado, o que importa no celular. -->
+    <form method="get" action="/#horarios" th:action="@{/#horarios}" class="cartao" th:unless="${servicos.isEmpty()}">
+        <fieldset>
+            <legend>Serviço</legend>
+            <label class="servico" th:each="servico : ${servicos}">
+                <input type="radio" name="servicoId" required
+                       th:value="${servico.id}" th:checked="${servico.id == servicoId}">
+                <span class="servico-nome" th:text="${servico.nome}">Corte</span>
+                <span class="servico-duracao" th:text="|${servico.duracaoMinutos} min|">30 min</span>
+                <span class="servico-preco"
+                      th:text="|R$ ${#numbers.formatDecimal(servico.preco, 1, 'POINT', 2, 'COMMA')}|">R$ 25,00</span>
+            </label>
+        </fieldset>
+
+        <label class="campo" for="data">Data</label>
+        <input type="date" id="data" name="data" required
+               th:value="${data}" th:min="${janela.primeira}" th:max="${janela.ultima}">
+
+        <button type="submit">Ver horários</button>
+    </form>
+
+    <section class="cartao" id="horarios" th:if="${horarios != null}" aria-labelledby="titulo-horarios">
+        <h2 id="titulo-horarios" th:text="${#temporals.format(data, 'EEEE, dd/MM/yyyy')}">segunda-feira</h2>
+        <ul class="horarios" th:unless="${horarios.isEmpty()}">
+            <li th:each="horario : ${horarios}" th:with="hora=${#temporals.format(horario, 'HH:mm')}">
+                <a th:href="@{/agendar(servicoId=${servicoId},data=${data.toString()},horario=${hora})}"
+                   th:text="${hora}">08:00</a>
+            </li>
+        </ul>
+        <p th:if="${horarios.isEmpty()}">Nenhum horário livre nesta data. Tente outro dia.</p>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/pagina :: rodape}"></footer>
+</body>
+</html>

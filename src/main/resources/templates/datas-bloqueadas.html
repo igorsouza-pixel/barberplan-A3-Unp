@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Datas bloqueadas', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/barbeiro :: topo}"></header>
+<main class="conteudo medio">
+    <nav th:replace="~{fragmentos/barbeiro :: abas('datas')}"></nav>
+    <h1>Datas bloqueadas</h1>
+    <p class="apoio">Feriados, folgas e férias. Os clientes não conseguem agendar nessas datas.</p>
+    <p class="aviso" role="status" th:if="${aviso}" th:text="${aviso}">Aviso</p>
+    <section th:replace="~{fragmentos/barbeiro :: fora}"></section>
+
+    <form method="post" th:action="@{/barbeiro/datas-bloqueadas}" th:object="${form}" class="cartao" novalidate>
+        <div class="grupo">
+            <label class="campo" for="inicio">Data</label>
+            <input type="date" th:field="*{inicio}" aria-describedby="erro-inicio">
+            <p class="erro" id="erro-inicio" th:if="${#fields.hasErrors('inicio')}" th:errors="*{inicio}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="fim">Até (opcional, para vários dias)</label>
+            <input type="date" th:field="*{fim}" aria-describedby="erro-fim">
+            <p class="erro" id="erro-fim" th:if="${#fields.hasErrors('fim')}" th:errors="*{fim}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="motivo">Motivo (opcional, só você vê)</label>
+            <input type="text" th:field="*{motivo}" maxlength="100" aria-describedby="erro-motivo">
+            <p class="erro" id="erro-motivo" th:if="${#fields.hasErrors('motivo')}" th:errors="*{motivo}">Erro</p>
+        </div>
+        <button type="submit">Bloquear</button>
+    </form>
+
+    <h2>Próximos bloqueios</h2>
+    <p th:if="${datas.isEmpty()}">Nenhuma data bloqueada.</p>
+    <ul class="lista cartao" th:unless="${datas.isEmpty()}">
+        <li th:each="bloqueio : ${datas}">
+            <span class="lista-principal">
+                <strong th:text="${#temporals.format(bloqueio.data, 'dd/MM/yyyy, EEEE')}">01/01/2027</strong>
+                <span class="contagem" th:if="${bloqueio.motivo}" th:text="${bloqueio.motivo}">Feriado</span>
+            </span>
+            <form method="post" th:action="@{/barbeiro/datas-bloqueadas/{data}/remover(data=${bloqueio.data.toString()})}">
+                <button type="submit" class="botao-secundario"
+                        th:attr="aria-label=|Remover bloqueio de ${#temporals.format(bloqueio.data, 'dd/MM/yyyy')}|">Remover</button>
+            </form>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

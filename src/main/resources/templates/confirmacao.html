@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Agendamento', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/pagina :: topo}"></header>
+<main class="conteudo" th:with="ativo=${agendamento.status.name() == 'AGENDADO'}">
+    <h1 th:text="${ativo ? 'Agendamento confirmado' : 'Agendamento cancelado'}">Agendamento confirmado</h1>
+    <p class="apoio" th:if="${ativo}">Para cancelar ou mudar o horário, fale com a
+        barbearia<span th:if="${contato}">: <strong th:text="${contato}">(84) 99999-0000</strong></span>.</p>
+
+    <!-- Nome e telefone não aparecem: qualquer pessoa com este link vê a página. -->
+    <section class="cartao" aria-label="Resumo do agendamento">
+        <dl class="resumo">
+            <dt>Serviço</dt>
+            <dd th:text="${agendamento.servico.nome}">Corte</dd>
+            <dt>Data</dt>
+            <dd th:text="${#temporals.format(agendamento.inicio, 'EEEE, dd/MM/yyyy')}">segunda-feira</dd>
+            <dt>Horário</dt>
+            <dd th:text="|${#temporals.format(agendamento.inicio, 'HH:mm')} às ${#temporals.format(agendamento.fim, 'HH:mm')}|">08:00 às 08:30</dd>
+        </dl>
+    </section>
+    <p><a th:href="@{/}">Fazer outro agendamento</a></p>
+</main>
+<footer th:replace="~{fragmentos/pagina :: rodape}"></footer>
+</body>
+</html>

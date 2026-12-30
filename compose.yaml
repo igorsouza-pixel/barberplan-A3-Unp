@@ -1,0 +1,73 @@
+# Instalação completa de uma barbearia. Guia: docs/INSTALACAO.md
+services:
+  # Única porta de entrada. Obtém e renova o certificado HTTPS sozinho.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO:?Preencha DOMINIO no arquivo .env}
+    volumes:
+      - ./implantacao/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-dados:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: producao
+      BARBERPLAN_DB_URL: jdbc:postgresql://banco:5432/barberplan
+      BARBERPLAN_DB_USUARIO: barberplan
+      BARBERPLAN_DB_SENHA: ${BARBERPLAN_DB_SENHA:?Preencha BARBERPLAN_DB_SENHA no arquivo .env}
+      BARBERPLAN_BARBEIRO_LOGIN: ${BARBERPLAN_BARBEIRO_LOGIN:-}
+      BARBERPLAN_BARBEIRO_SENHA: ${BARBERPLAN_BARBEIRO_SENHA:-}
+      BARBERPLAN_ENVIOS_POR_DEZ_MINUTOS: ${BARBERPLAN_ENVIOS_POR_DEZ_MINUTOS:-10}
+      BARBERPLAN_ENVIOS_POR_DIA: ${BARBERPLAN_ENVIOS_POR_DIA:-30}
+      BACKUP_DIAS: ${BACKUP_DIAS:-14}
+    depends_on:
+      banco:
+        condition: service_healthy
+
+  # Sem "ports": o banco não fica acessível pela internet.
+  banco:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: barberplan
+      POSTGRES_USER: barberplan
+      POSTGRES_PASSWORD: ${BARBERPLAN_DB_SENHA:?Preencha BARBERPLAN_DB_SENHA no arquivo .env}
+    volumes:
+      # A partir da versão 18, a imagem guarda os dados neste endereço, e não em /var/lib/postgresql/data.
+      - banco-dados:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "barberplan", "-d", "barberplan"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      PGHOST: banco
+      PGDATABASE: barberplan
+      PGUSER: barberplan
+      PGPASSWORD: ${BARBERPLAN_DB_SENHA:?Preencha BARBERPLAN_DB_SENHA no arquivo .env}
+      BACKUP_DIAS: ${BACKUP_DIAS:-14}
+    volumes:
+      - ./implantacao/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      banco:
+        condition: service_healthy
+
+volumes:
+  banco-dados:
+  caddy-dados:
+  caddy-config:

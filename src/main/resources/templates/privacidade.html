@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Privacidade', true)}"></head>
+<body>
+<header th:replace="~{fragmentos/pagina :: topo}"></header>
+<main class="conteudo texto">
+    <h1>Aviso de privacidade</h1>
+    <p>Este aviso explica como <strong th:text="${nomeBarbearia}">a barbearia</strong>, responsável por este site,
+        trata seus dados, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+
+    <h2>Quais dados usamos</h2>
+    <p>Seu nome, seu telefone e os dados do agendamento: serviço, data e horário. O endereço da sua conexão de
+        internet é usado por cerca de um dia, apenas na memória do sistema, para impedir abusos.</p>
+
+    <h2>Para quê</h2>
+    <p>Para reservar seu horário, realizar o atendimento e falar com você sobre ele. Não vendemos seus dados nem os
+        usamos para publicidade.</p>
+
+    <h2>Quem tem acesso</h2>
+    <p>A barbearia e a empresa que hospeda este sistema.</p>
+
+    <h2>Por quanto tempo</h2>
+    <p>Os agendamentos são excluídos automaticamente
+        <span th:text="${mesesDeRetencao == 1 ? '1 mês' : mesesDeRetencao + ' meses'}">12 meses</span> depois do
+        atendimento. Cópias de segurança podem guardar os dados por mais
+        <span th:text="|${diasDeBackup} dias|">14 dias</span>.</p>
+
+    <h2>Cookies</h2>
+    <p>Usamos somente os cookies necessários para o site funcionar com segurança.</p>
+
+    <h2>Seus direitos</h2>
+    <p>Você pode pedir para consultar, corrigir ou excluir seus dados.
+        <span th:if="${contato}">Fale com a barbearia: <strong th:text="${contato}">(84) 99999-0000</strong>.</span>
+        <span th:unless="${contato}">Fale diretamente com a barbearia.</span></p>
+</main>
+<footer th:replace="~{fragmentos/pagina :: rodape}"></footer>
+</body>
+</html>

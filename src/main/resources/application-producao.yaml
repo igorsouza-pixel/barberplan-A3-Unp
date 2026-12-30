@@ -1,0 +1,9 @@
+# Ativado na instalação com SPRING_PROFILES_ACTIVE=producao, atrás do Caddy, que cuida do HTTPS.
+server:
+  # Usa o endereço real do cliente informado pelo Caddy. Só aceita essa informação vinda da rede interna.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        # O navegador só envia a sessão por HTTPS.
+        secure: true

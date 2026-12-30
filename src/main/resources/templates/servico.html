@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Serviço', false)}"></head>
+<body>
+<header th:replace="~{fragmentos/barbeiro :: topo}"></header>
+<main class="conteudo medio">
+    <nav th:replace="~{fragmentos/barbeiro :: abas('servicos')}"></nav>
+    <h1>Serviço</h1>
+    <p class="apoio"><a th:href="@{/barbeiro/servicos}">Voltar aos serviços</a></p>
+
+    <!-- "id" vem do endereço da página e só existe na edição. -->
+    <form method="post"
+          th:action="${id == null} ? @{/barbeiro/servicos/novo} : @{/barbeiro/servicos/{id}(id=${id})}"
+          th:object="${form}" class="cartao" novalidate>
+        <div class="grupo">
+            <label class="campo" for="nome">Nome</label>
+            <input type="text" th:field="*{nome}" maxlength="60" aria-describedby="erro-nome">
+            <p class="erro" id="erro-nome" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="preco">Preço em reais</label>
+            <input type="text" inputmode="decimal" th:field="*{preco}" maxlength="10" aria-describedby="erro-preco">
+            <p class="erro" id="erro-preco" th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}">Erro</p>
+        </div>
+        <div class="grupo">
+            <label class="campo" for="duracaoMinutos">Duração em minutos</label>
+            <input type="text" inputmode="numeric" th:field="*{duracaoMinutos}" maxlength="3" aria-describedby="erro-duracao dica-duracao">
+            <p class="dica" id="dica-duracao">Vale para os próximos agendamentos. Os já marcados não mudam.</p>
+            <p class="erro" id="erro-duracao" th:if="${#fields.hasErrors('duracaoMinutos')}" th:errors="*{duracaoMinutos}">Erro</p>
+        </div>
+        <label class="opcao"><input type="checkbox" th:field="*{ativo}"> Ativo (visível para os clientes)</label>
+        <button type="submit">Salvar serviço</button>
+    </form>
+</main>
+</body>
+</html>

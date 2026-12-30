@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: barberplan
+  datasource:
+    url: ${BARBERPLAN_DB_URL:jdbc:postgresql://localhost:5432/barberplan}
+    username: ${BARBERPLAN_DB_USUARIO:barberplan}
+    # Sem valor padrão de propósito: a senha nunca fica no código.
+    password: ${BARBERPLAN_DB_SENHA}
+  jpa:
+    # O Flyway cria as tabelas; o Hibernate só confere se as entidades combinam com elas.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+
+server:
+  servlet:
+    session:
+      timeout: 8h
+      # A sessão só trafega em cookie; sem isso, o identificador poderia aparecer no endereço.
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+
+barberplan:
+  # Proteção contra spam: envios válidos por conexão de internet, inclusive os recusados por horário ocupado.
+  # A folga é proposital, porque clientes no mesmo Wi-Fi ou operadora compartilham a conexão.
+  limite-de-envios:
+    por-dez-minutos: ${BARBERPLAN_ENVIOS_POR_DEZ_MINUTOS:10}
+    por-dia: ${BARBERPLAN_ENVIOS_POR_DIA:30}
+
+  # Conta do barbeiro, criada ou atualizada ao iniciar. Podem ser removidas depois do primeiro uso.
+  barbeiro:
+    login: ${BARBERPLAN_BARBEIRO_LOGIN:}
+    senha: ${BARBERPLAN_BARBEIRO_SENHA:}
+
+  # Por quantos dias os backups são guardados. Aparece no aviso de privacidade.
+  dias-de-backup: ${BACKUP_DIAS:14}

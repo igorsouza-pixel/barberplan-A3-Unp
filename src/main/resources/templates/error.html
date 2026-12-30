@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/pagina :: cabeca('Algo deu errado', false)}"></head>
+<body>
+<main class="conteudo">
+    <h1>Não foi possível abrir esta página</h1>
+    <!-- 403 costuma ser um formulário aberto há muito tempo; de 500 em diante, a falha é do sistema. -->
+    <p class="apoio" th:text="${status == 403 ? 'A página expirou. Volte e tente novamente.'
+        : (status != null and status >= 500 ? 'O sistema teve um problema. Tente novamente em alguns minutos.'
+        : 'Verifique o endereço ou recomece a consulta.')}">Verifique o endereço.</p>
+    <p><a th:href="@{/}">Voltar aos horários</a></p>
+</main>
+</body>
+</html>
