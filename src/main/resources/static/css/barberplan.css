@@ -291,3 +291,12 @@ button:hover { background: #174a39; }
 }
 
 h1 + .cartao { margin-top: 1rem; }
+
+/* Melhor aproveitamento de telas maiores */
+@media (min-width: 48rem) {
+    .conteudo {
+        max-width: 56rem;
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}

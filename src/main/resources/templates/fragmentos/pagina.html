@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex" th:unless="${indexar}">
     <meta name="theme-color" content="#1c1917">
-    <title th:text="${nomeBarbearia == null ? titulo : titulo + ' - ' + nomeBarbearia}">BarberPlan</title>
+    <title th:text="${nomeBarbearia == null ? titulo : titulo + ' - ' + nomeBarbearia}">Barbearia Jefferson Pereira</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/img/icone.svg}">
     <link rel="stylesheet" th:href="@{/css/barberplan.css}">
 </head>
 <body>
 <header class="topo" th:fragment="topo">
-    <a class="marca" th:href="@{/}" th:text="${nomeBarbearia}">BarberPlan</a>
+    <a class="marca" th:href="@{/}" th:text="${nomeBarbearia}">Barbearia Jefferson Pereira</a>
 </header>
 
 <footer class="rodape" th:fragment="rodape">

@@ -21,3 +21,6 @@ dados.json
 
 # Backups tÃªm dados pessoais e nunca vÃ£o para o Git
 backups/
+
+# Configuração local com credenciais de teste
+compose.local.yaml
