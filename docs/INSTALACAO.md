@@ -36,7 +36,7 @@ getent hosts agenda.suabarbearia.com.br
 ## 3. Configurar
 
 ```bash
-git clone https://github.com/igorsouza-pixel/barberplan-A3-Unp.git barberplan
+git clone --branch feat/etapa-1-fundacao --single-branch https://github.com/igorsouza-pixel/barberplan-A3-Unp.git barberplan
 cd barberplan
 cp .env.example .env
 chmod 600 .env

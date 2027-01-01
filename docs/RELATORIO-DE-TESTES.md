@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Testes automatizados | **128 de 128 passaram** |
+| Testes automatizados | **130 de 130 passaram** |
 | Pedidos inválidos ou adulterados | **114 enviados, nenhum erro interno** |
 | Segurança, uso simultâneo e limites | **24 de 24 verificações passaram** |
 | Erros encontrados | **12, todos corrigidos** |
