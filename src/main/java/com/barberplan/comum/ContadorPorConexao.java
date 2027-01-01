@@ -77,7 +77,17 @@ public class ContadorPorConexao {
 
     /** Uma casa com IPv6 recebe uma faixa enorme de endereços (/64), então a faixa conta como uma conexão. */
     private static String chave(String enderecoIp) {
-        byte[] bytes = InetAddress.ofLiteral(enderecoIp).getAddress();
+        if (enderecoIp == null || enderecoIp.isBlank()) {
+            throw new IllegalArgumentException("Endereço IP inválido");
+        }
+
+        byte[] bytes;
+        try {
+            bytes = InetAddress.ofLiteral(enderecoIp).getAddress();
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Endereço IP inválido", e);
+        }
+
         return HexFormat.of().formatHex(bytes.length == 16 ? Arrays.copyOf(bytes, 8) : bytes);
     }
 }
