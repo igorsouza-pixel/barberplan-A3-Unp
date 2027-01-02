@@ -1,6 +1,6 @@
 # Relatório de testes
 
-**Data:** 29/12/2026 · **Versão:** 0.1.0-SNAPSHOT (branch `feat/etapa-1-fundacao`)
+**Data:** 02/01/2027 · **Versão:** 0.1.0-SNAPSHOT (branch `feat/etapa-1-fundacao`)
 
 ## Resultado
 
@@ -10,10 +10,9 @@
 | Pedidos inválidos ou adulterados | **114 enviados, nenhum erro interno** |
 | Segurança, uso simultâneo e limites | **24 de 24 verificações passaram** |
 | Erros encontrados | **12, todos corrigidos** |
-| Ainda não testado | Docker, HTTPS real, backup e restauração com PostgreSQL real |
+| Ainda não testado | Instalação completa em VPS, HTTPS público, carga externa e testes em dispositivos físicos |
 
-**Conclusão:** não há erro conhecido em aberto. Antes de uma barbearia real, falta a instalação de teste em um
-servidor, descrita em [INSTALACAO.md](INSTALACAO.md).
+**Conclusão:** não há erro conhecido em aberto nos testes realizados. O Docker, a construção da imagem, a comunicação local pelo Caddy e os scripts de backup e restauração foram testados. Antes do uso real, ainda falta validar a instalação completa em um servidor, com domínio e HTTPS público.
 
 ## Erros encontrados e corrigidos
 
@@ -73,8 +72,8 @@ só ocorre com pedidos adulterados.
 
 | Item | Motivo | Como resolver |
 |---|---|---|
-| Contêineres, certificado HTTPS e guia completo | O computador usado não tem Docker | Instalar em um servidor de teste |
-| `pg_dump` e `pg_restore` reais | Não estão neste computador; os scripts foram testados com comandos simulados | Fazer e restaurar um backup no servidor de teste |
+| Instalação completa, domínio e certificado HTTPS público | Foram feitos testes locais com Docker e Caddy, mas não uma implantação completa em servidor público | Instalar em uma VPS e validar o acesso externo |
+| Backup e restauração em produção | `pg_dump` e `pg_restore` foram testados com PostgreSQL real em ambiente isolado; o fluxo completo do script também foi executado. A restauração do sistema real em servidor ainda não foi validada | Repetir o procedimento em uma instalação de teste do BarberPlan |
 | Carga pela rede | Muitas conexões locais travaram até um servidor mínimo, **sem o BarberPlan**. A causa provável é o antivírus, o que não foi confirmado | Repetir no servidor de teste |
 | Celulares físicos, Safari e leitores de tela | Foi usado um navegador em tamanho de celular | Testar em um Android e um iPhone |
 
